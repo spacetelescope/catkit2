@@ -76,19 +76,20 @@ Read `start_service`, `resolve_service_type`, `shut_down_all_services` when chan
 
 <a id="concept-configuration"></a>
 
-## configuration — Layered YAML and plugin registration
+## configuration — Single-directory YAML and plugin registration
 
-- Summary: Ordered YAML files become named configuration sections; service/module and proxy/class entry points provide extension discovery.
+- Summary: All YAML files in a single config directory become named configuration sections; `catkit2 start server` and service/module and proxy/class entry points provide startup and extension discovery.
 - Owner: catkit2
 - Status: current
-- **Read first:** `read_config_files` in `catkit2/config.py` — Small complete example of ordered merge, NumPy-style docs and filename sections.
+- **Read first:** `read_config` in `catkit2/config.py` — Reads all `.yml`/`.yaml` files in one directory; filename stems become sections and duplicate stems are an error.
 - **Read first:** `_get_yaml_loader` in `catkit2/config.py` — SafeLoader extension for config-relative !path values.
+- **Read first:** `main` in `catkit2/cli.py` — Generic click-based server CLI over framework-independent `resolve_config_dir`/`start_server`; config dir resolves `--config-dir` > `$CATKIT2_CONFIG_DIR` > error, port resolves `--port` > `testbed.default_port` > error.
 - **Read first:** `catkit2.services / catkit2.proxies` in `pyproject.toml` — Current service-module and proxy-class registration forms.
 - Docs: `docs/configuration.rst`; `docs/services.rst`; `docs/testbed_implementation.rst`
-- Tests: `tests/config/services.yml`; `tests/config/testbed.yml`; `tests/conftest.py`
+- Tests: `tests/config/services.yml`; `tests/config/testbed.yml`; `tests/conftest.py`; `tests/test_cli.py`
 - Related: orchestration, public_api, service_lifecycle
 
-`read_config_files` accepts an ordered iterable of Path-like files, not directories; directory enumeration is a caller concern. It deep-updates accumulated sections in order. Later files of the same basename can override nested keys. `_read_config_file` names a section after the filename without extension. `!path` expands home notation and resolves relative paths against the YAML's parent; plain strings remain plain strings. Preserve these semantics before replacing the loader with a generic configuration framework.
+`read_config(config_dir)` accepts a single directory and reads all its `.yml` and `.yaml` files; there is no layering or overriding between directories, so file order does not affect the result. `read_config_files` remains for explicit Path-like file lists (including downstream `importlib.resources` adapters) with the same duplicate-section rule but no merging. `_read_config_file` names a section after the filename without extension. `start_server` in `catkit2/cli.py` validates the directory and the `services`/`testbed` sections before constructing `Testbed`. `!path` expands home notation and resolves relative paths against the YAML's parent; plain strings remain plain strings. Preserve these semantics before replacing the loader with a generic configuration framework.
 
 Service ID identifies an instance; service_type/simulated_service_type select executable modules; interface selects proxy class. Multiple IDs can share a type. requires_safety is mandatory. Use self.config locally or self.testbed.config for coordination; docs’ testbed.configuration is stale.
 

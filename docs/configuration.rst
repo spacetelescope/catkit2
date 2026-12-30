@@ -6,9 +6,15 @@ Overview
 
 Configuration files are read by the testbed server upon startup. The testbed state serves as the authoritative representation of the configuration, and all systems reference this authoritative copy to receive their relevant portions. The configuration consists of nested key-value pairs and lists, similar to JSON. This similarity is not surprising because JSON serves as the underlying format for distributing the configuration from the server to services and clients.
 
-Configuration files are stored as YAML files across multiple directories. These directories are provided as an ordered list during server startup, with directories later in the list overriding settings from earlier directories. This enables local customization of configurations through a layering mechanism.
+Configuration files are stored as YAML files (``.yml`` or ``.yaml``) in a single config directory. The testbed server is started with ``catkit2 start server``, taking the config directory from ``--config-dir`` or, if that is not given, from the ``CATKIT2_CONFIG_DIR`` environment variable. One of the two must be set; there is no default config directory.
 
-Each YAML configuration file becomes a section in the final configuration dictionary, named after the filename. Section names can be any valid YAML/JSON string. Several section names have special significance for testbed server operation.
+.. code-block:: console
+
+    catkit2 start server [--config-dir DIR] [--port PORT] [--simulated]
+
+The port defaults to ``testbed.default_port`` from the configuration if ``--port`` is not given.
+
+Each YAML configuration file becomes a section in the final configuration dictionary, named after the filename. Section names can be any valid YAML/JSON string, and two files in the directory must not have the same filename stem. Several section names have special significance for testbed server operation.
 
 YAML files support comments starting with ``#``. Comments exist only in the YAML files and are not available to services or clients.
 
@@ -77,4 +83,4 @@ If access to other services' configurations is necessary (not recommended), use 
             print(self.testbed.config)
             # Prints the whole configuration.
 
-Since configuration files are distributed across multiple directories, use testbed proxies rather than reading configuration files directly.
+Use testbed proxies rather than reading configuration files directly, so that all components share the authoritative configuration held by the server.

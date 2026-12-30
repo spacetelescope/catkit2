@@ -1,18 +1,8 @@
 import yaml
 import os
-import collections.abc
+from pathlib import Path
 
-def _deep_update(original, update):
-    if not isinstance(original, collections.abc.Mapping):
-        return update
-
-    for key, value in update.items():
-        if isinstance(value, collections.abc.Mapping):
-            original[key] = _deep_update(original.get(key, {}), value)
-        else:
-            original[key] = value
-
-    return original
+__all__ = ['read_config', 'read_config_files']
 
 def _get_yaml_loader(config_path):
     def path_constructor(loader, node):
@@ -31,28 +21,23 @@ def _get_yaml_loader(config_path):
     return Loader
 
 def _read_config_file(config_file):
-    config = {}
-
     contents = config_file.read_text()
     loader = _get_yaml_loader(config_file.parent)
 
-    conf = yaml.load(contents, Loader=loader)
-    config[os.path.splitext(config_file.name)[0]] = conf
-
-    return config
+    return yaml.load(contents, Loader=loader)
 
 def read_config_files(config_files):
-    '''Read all configuration files and return a single configuration.
+    '''Read configuration files and return a single configuration.
 
-    `config_files` is an ordered list. Files later in this list will overwrite
-    the read in values from files earlier in the list. Each file creates its own
-    section in the returned configuration dictionary, named after its filename
-    without file extension.
+    Each file creates its own section in the returned configuration
+    dictionary, named after its filename without file extension. Two
+    files that would create the same section are an error; files are
+    normally all read from a single directory (see `read_config`).
 
     Parameters
     ----------
-    config_files : list of Path objects
-        A list of configuration files to be read in.
+    config_files : iterable of Path objects
+        The configuration files to be read in.
 
     Returns
     -------
@@ -62,6 +47,37 @@ def read_config_files(config_files):
     config = {}
 
     for config_file in config_files:
-        config = _deep_update(config, _read_config_file(config_file))
+        section = os.path.splitext(config_file.name)[0]
+        if section in config:
+            raise ValueError(f'Duplicate config section {section!r}')
+        config[section] = _read_config_file(config_file)
 
     return config
+
+def read_config(config_dir):
+    '''Read all configuration files in a directory.
+
+    All ``.yml`` and ``.yaml`` files in the directory are read in, each
+    becoming a section named after its filename without extension.
+
+    Parameters
+    ----------
+    config_dir : path-like
+        Directory containing the configuration files.
+
+    Returns
+    -------
+    dict
+        A dictionary containing all configuration as read in from the files.
+    '''
+    config_dir = Path(config_dir).expanduser()
+
+    if not config_dir.is_dir():
+        raise NotADirectoryError(f'Config directory does not exist or is not a directory: {config_dir}')
+
+    config_files = [*config_dir.glob('*.yml'), *config_dir.glob('*.yaml')]
+
+    if not config_files:
+        raise FileNotFoundError(f'No config files (*.yml, *.yaml) found in: {config_dir}')
+
+    return read_config_files(config_files)
