@@ -49,6 +49,7 @@ dependencies:
   - h5py
   - importlib_metadata>=3.6
   - fasteners
+  - click
   - textual
   - pip:
     - dcps

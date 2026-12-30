@@ -15,6 +15,7 @@ authors = [
 description = "A library for controlling testbed hardware"
 requires-python = ">=3.7"
 dependencies = [
+    "click>=8.0",
 ]
 maintainers = [
   {name = "Emiel Por", email = "epor@ucsc.edu"},
@@ -113,4 +114,5 @@ web_power_switch = "catkit2.testbed.proxies.web_power_switch:WebPowerSwitchProxy
 thorlabs_s4fc = "catkit2.testbed.proxies.thorlabs_s4fc:ThorlabsS4fcProxy"
 
 [project.scripts]
+catkit2 = "catkit2.cli:main"
 mtop = "catkit2.tui.mtop:main"

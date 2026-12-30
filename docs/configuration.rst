@@ -6,7 +6,13 @@ Overview
 
 Configuration files are read by the testbed server upon startup. The testbed state serves as the authoritative representation of the configuration, and all systems reference this authoritative copy to receive their relevant portions. The configuration consists of nested key-value pairs and lists, similar to JSON. This similarity is not surprising because JSON serves as the underlying format for distributing the configuration from the server to services and clients.
 
-Configuration files are stored as YAML files (``.yml`` or ``.yaml``) in a single config directory, which is passed to the testbed server at startup. There is no default config directory; the server cannot start without one being specified.
+Configuration files are stored as YAML files (``.yml`` or ``.yaml``) in a single config directory. The testbed server is started with ``catkit2 start server``, taking the config directory from ``--config-dir`` or, if that is not given, from the ``CATKIT2_CONFIG_DIR`` environment variable. One of the two must be set; there is no default config directory.
+
+.. code-block:: console
+
+    catkit2 start server [--config-dir DIR] [--port PORT] [--simulated]
+
+The port defaults to ``testbed.default_port`` from the configuration if ``--port`` is not given.
 
 Each YAML configuration file becomes a section in the final configuration dictionary, named after the filename. Section names can be any valid YAML/JSON string, and two files in the directory must not have the same filename stem. Several section names have special significance for testbed server operation.
 
