@@ -1,8 +1,7 @@
-from catkit2 import TestbedProxy, Testbed, read_config_files
+from catkit2 import TestbedProxy, Testbed, read_config
 
 import pytest
 import socket
-import pathlib
 import os
 import multiprocessing
 
@@ -29,9 +28,8 @@ def run_testbed(port, config):
 
 @pytest.fixture(scope='session')
 def testbed():
-    config_path = pathlib.Path(os.path.join(os.path.dirname(__file__), 'config'))
-    config_files = config_path.resolve().glob('*.yml')
-    config = read_config_files(config_files)
+    config_path = os.path.join(os.path.dirname(__file__), 'config')
+    config = read_config(config_path)
 
     port = config['testbed']['default_port']
 
